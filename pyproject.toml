@@ -1,0 +1,46 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "asgi-iframe"
+dynamic = ["version"]
+description = "Show a FastAPI / Starlette (ASGI) app in an iframe inside marimo notebooks, without sockets or a server."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "riafeed" }]
+keywords = ["asgi", "fastapi", "starlette", "marimo", "molab", "anywidget", "iframe", "notebook"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Software Development :: Libraries",
+]
+dependencies = [
+    "anywidget>=0.9",
+    "traitlets>=5",
+]
+
+[project.optional-dependencies]
+marimo = ["marimo>=0.9"]
+test = ["pytest>=7", "fastapi>=0.100", "python-multipart"]
+
+[project.urls]
+Homepage = "https://github.com/uniras/asgi-iframe"
+
+[tool.hatch.version]
+path = "src/asgi_iframe/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/asgi_iframe"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
