@@ -15,4 +15,4 @@ through the app and swapped for blob: URLs, so FastAPI ``StaticFiles`` mounts wo
 from ._frame import VIRTUAL_ORIGIN, AsgiFrame, asgi_iframe
 
 __all__ = ["AsgiFrame", "VIRTUAL_ORIGIN", "asgi_iframe"]
-__version__ = "0.1.0"
+__version__ = "0.1.1"
