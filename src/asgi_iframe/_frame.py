@@ -38,10 +38,14 @@ _SHIM = r"""
     parent.postMessage({ __asgi: true, kind, id, req }, "*");
   });
 
-  // A srcdoc iframe resolves relative URLs against the parent (marimo) origin; map those to the virtual origin
+  // A srcdoc iframe resolves relative URLs (e.g. in `new Request("/api")`) against the parent (marimo)
+  // origin; map those to the virtual origin. Compare with self.origin, the document's real origin:
+  // location.origin is derived from "about:srcdoc" and is always "null", which would wrongly match
+  // the "null" origin of data: URLs.
+  const sameAsHost = (url) => /^https?:$/.test(url.protocol) && url.origin === self.origin;
   const resolveUrl = (u) => {
     const url = new URL(u, CURRENT);
-    return url.origin === location.origin ? new URL(url.pathname + url.search + url.hash, ORIGIN) : url;
+    return sameAsHost(url) ? new URL(url.pathname + url.search + url.hash, ORIGIN) : url;
   };
   const isInternal = (url) => url.origin === ORIGIN;
 
@@ -235,7 +239,8 @@ function internalUrl(raw, base) {
   if (!raw || /^(data:|blob:|javascript:|about:|#)/i.test(raw.trim())) return null;
   let url;
   try { url = new URL(raw, base); } catch { return null; }
-  if (url.origin === location.origin) url = new URL(url.pathname + url.search + url.hash, ORIGIN);
+  if (/^https?:$/.test(url.protocol) && url.origin === self.origin)
+    url = new URL(url.pathname + url.search + url.hash, ORIGIN);
   return url.origin === ORIGIN ? url : null;
 }
 
